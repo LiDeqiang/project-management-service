@@ -1,86 +1,81 @@
 # 项目管理平台
 
-`project-management-service` 是基于 RuoYi-Vue / 芋道源码重构的多模块后端项目，当前包含系统管理、基础设施和工作流程模块。
-
-- Maven `groupId`：`cn.iocoder.boot`
-- 根 artifact：`pms`
-- Java 包名：`cn.iocoder.pms`
-- 启动模块：`pms-server`
-- 数据库名：`pms-pro`
-- 中文产品名：`项目管理平台`
+`project-management-service` 是基于 RuoYi-Vue / 芋道源码二次开发的多模块后端服务，提供系统管理、基础设施和工作流程等能力。本仓库仅包含后端工程。
 
 ## 技术栈
 
-- JDK 8
-- Spring Boot 2.7.18
-- Maven 多模块工程
-- MySQL + MyBatis Plus
-- Redis + Redisson
-- Spring Security + Token
-- Flowable
-- Quartz
+- JDK 8、Spring Boot 2.7、Maven 多模块工程
+- MySQL、MyBatis Plus、Druid
+- Redis、Redisson
+- Spring Security、Token 认证
+- Flowable 工作流
+- Quartz 定时任务
 
-## 模块说明
+## 模块结构
 
 | 模块 | 说明 |
 |---|---|
-| `pms-dependencies` | 统一依赖版本管理 |
-| `pms-framework` | 公共组件及各类 Spring Boot Starter |
-| `pms-server` | 后端启动模块 |
+| `pms-dependencies` | 统一管理 Maven 依赖版本 |
+| `pms-framework` | 公共组件及 Spring Boot Starter |
+| `pms-server` | 后端启动模块与运行配置 |
 | `pms-module-system` | 用户、权限、租户、字典等系统功能 |
 | `pms-module-infra` | 文件、定时任务、代码生成等基础设施 |
-| `pms-module-bpm` | 工作流程功能 |
+| `pms-module-bpm` | 工作流程与审批功能 |
 
-## 本地启动
+## 本地开发
 
-### 1. 准备环境
+### 环境准备
 
-安装 JDK 8、Maven、MySQL 和 Redis，并启动 MySQL、Redis。
+安装并启动以下依赖服务：
 
-### 2. 初始化数据库
+- JDK 8
+- Maven
+- MySQL
+- Redis
 
-创建数据库 `pms-pro`。数据库名包含连字符，手写 SQL 时应使用反引号：
+### 初始化数据库
+
+创建数据库 `pms-pro`。数据库名包含连字符，执行 SQL 时需使用反引号：
 
 ```sql
 CREATE DATABASE `pms-pro` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-然后导入 `sql/mysql/init.sql`。
+首次部署时，将 `sql/mysql/init.sql` 导入该数据库。该脚本包含表结构及初始化数据，请勿对已有业务数据库重复执行。
 
-本次项目改名**只更改数据库名称，不更改任何表名**，包括 `system_*`、`infra_*`、`bpm_*`、`QRTZ_*` 和 `yudao_demo*`。已有数据库迁移时，请先备份并通过导出导入等方式迁移到 `pms-pro`，不要重复执行 `init.sql` 覆盖业务数据。
+### 修改配置
 
-### 3. 修改配置
+本地环境默认使用 `local` profile。在 `pms-server/src/main/resources/application-local.yaml` 中按实际环境修改 MySQL 和 Redis 连接；如使用从库，也请同步检查 `slave` 数据源配置。
 
-在 `pms-server/src/main/resources/application-local.yaml` 中配置数据库和 Redis 连接。不要将真实密码、密钥或其他敏感信息提交到仓库。
+不要将真实密码、密钥等敏感信息提交到仓库。
 
-### 4. 编译和测试
+### 编译与启动
 
-```bash
-mvn clean compile -DskipTests
-mvn clean test
-```
-
-### 5. 启动应用
-
-运行 `cn.iocoder.pms.server.PmsServerApplication`，或执行：
+在项目根目录执行：
 
 ```bash
-mvn -pl pms-server -am spring-boot:run
+mvn clean package -DskipTests
+java -jar pms-server/target/pms-server.jar
 ```
 
-构建产物为 `pms-server/target/pms-server.jar`。Docker 构建方式见 `pms-server/Dockerfile`。
+也可以在 IDE 中运行启动类 `cn.iocoder.pms.server.PmsServerApplication`。
 
-## 改名范围
+服务默认端口为 `48080`，启动后可通过 `http://localhost:48080` 访问。
 
-详细的名称映射、保留项和验证要求见 [`rename.md`](rename.md)。
+如需执行测试，可运行：
 
-- 内部 Maven 模块和配置前缀使用 `pms`，非 DO 的 `Yudao*` 类使用 `Pms*`。
-- 所有表名及 DO 的类名、`@TableName`、字段映射保持不变；DO 仅随包名迁移调整 package 和 import。
-- 外部依赖（如 `cn.iocoder.spring-ai`、`cn.iocoder.ureport2`、`yudao-milo-*`）不属于内部改名范围。
-- 远程仓库和本地根目录名为 `project-management-service`。远程地址需在代码托管平台实际改名后更新 `origin`。
+```bash
+mvn test
+```
+
+部分既有测试可能因运行环境、断言或 Mockito 兼容性问题失败；如仅需构建可运行产物，可使用上述 `-DskipTests` 命令。
+
+## Docker 构建
+
+先执行 Maven 打包，再使用 `pms-server/Dockerfile` 构建镜像。Docker 镜像暴露 `48080` 端口，运行时可通过 `JAVA_OPTS` 和 `ARGS` 调整 JVM 及应用参数。
 
 ## 来源与许可证
 
-本项目基于 [ruoyi-vue-pro](https://github.com/YunaiV/ruoyi-vue-pro) 修改，保留原作者及上游项目的技术溯源信息。
+本项目基于 [ruoyi-vue-pro](https://github.com/YunaiV/ruoyi-vue-pro) 二次开发，保留原作者及上游项目的技术溯源信息。
 
-原项目采用 MIT License。[`LICENSE`](LICENSE) 中的原版权声明和许可文本应予保留；当前项目的修改说明或新增版权声明可另行追加。
+原项目采用 MIT License，原版权声明和许可文本见 [`LICENSE`](LICENSE)。

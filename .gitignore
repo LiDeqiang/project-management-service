@@ -58,3 +58,6 @@ application-my.yaml
 /output
 /.playwright-cli
 /.playwright-mcp
+
+# Generated project analysis
+/.context/
