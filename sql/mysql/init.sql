@@ -11399,7 +11399,6 @@ DELETE FROM `system_dict_data` WHERE `dict_type` IN ('system_notice_type','syste
 
 CREATE TABLE `system_config` (
   `config_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `tenant_id` varchar(6) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `config_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   `config_key` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   `config_value` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,

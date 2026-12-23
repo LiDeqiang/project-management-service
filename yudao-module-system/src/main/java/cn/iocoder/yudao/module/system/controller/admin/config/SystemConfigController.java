@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.system.controller.admin.config;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.system.service.config.SystemConfigService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,6 +24,7 @@ public class SystemConfigController {
 
     @GetMapping("/getSm2PublicKey")
     @PermitAll
+    @TenantIgnore
     @Operation(summary = "获得 SM2 公钥", description = "用于登录前加密密码，无需登录")
     public CommonResult<String> getSm2PublicKey() {
         return success(systemConfigService.getSm2PublicKey());
