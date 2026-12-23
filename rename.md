@@ -1,36 +1,47 @@
 # 项目改名修改清单
 
-> 扫描日期：2026-12-23  
-> 当前阶段：仅分析并整理修改范围，**尚未修改任何源码、POM、配置或 SQL**。  
-> 扫描范围：排除 `.git`、`target`、`.idea`、`.context`、`.claude` 等生成或本地目录。
+> 扫描日期：2026-12-23\
+> 最近调整：已确定全部核心新名称，并完成名称冲突、DO/表映射及保留项复核。\
+> 当前阶段：仅分析并整理修改范围，**尚未修改任何源码、POM、配置或 SQL**。\
+> 扫描范围：排除 `.git`、`target`、`.idea`、`.context`、`.claude` 等生成或本地目录。\
+> 行号均为扫描时的近似值，实施时应以内容搜索结果为准。
 
 ## 1. 改名前需要确定的新名称
 
-建议先确定以下映射。本文使用占位符表示，不替项目决定新名称：
+本文采用以下最终名称映射。代码标识、数据库名、仓库/目录名和品牌展示名分别适用于不同范围，不得跨范围机械替换。
 
-| 旧值 | 建议新值 | 用途 |
-|---|---|---|
-| `yudao` | `<artifact-prefix>`，例如 `pm` | Maven artifact、模块目录、配置前缀、应用名 |
-| `Yudao` | `<ClassPrefix>`，例如 `Pm` | Java 类名前缀 |
-| `cn.iocoder.boot` | `<maven-group-id>`，例如 `com.example.pm` | Maven `groupId` |
-| `cn.iocoder.yudao` | `<java-package>`，例如 `com.example.pm` | Java 包名 |
-| `ruoyi-vue-pro` | `<repository-or-database-name>`，例如 `project-manager` | 数据库名、仓库名、文档名称 |
-| `芋道管理系统`、`芋道快速开发平台`、`芋道源码`、`若依` | `<中文产品名>` | 品牌文案、水印、Swagger、初始化数据、作者注释 |
+| 旧值 | 新值或处理方式 | 状态 | 用途 |
+|---|---|---|---|
+| `yudao` | `pms` | **已明确** | Maven artifact、模块目录、配置前缀、应用名、部分示例值 |
+| `Yudao` | `Pms` | **已明确** | Java 类名前缀、启动类、自动配置类；表对应 DO 例外 |
+| `cn.iocoder.boot` | **保持不变** | 已明确 | Maven `groupId` |
+| `cn.iocoder.yudao` | `cn.iocoder.pms` | 已明确 | Java 包名、组件扫描、Mapper 扫描、SPI 和配置中的全限定类名 |
+| `ruoyi-vue-pro`（数据库名） | `pms-pro` | **已明确** | JDBC 数据库名、测试数据库名、SQL 中的 Schema 说明 |
+| `ruoyi-vue-pro`（仓库、本地目录、文档名称） | `project-management-service` | **已明确** | 本地目录、远程仓库、README 项目名称等 |
+| 所有数据库表名 | **全部保持不变** | **已明确** | 包括 `system_*`、`infra_*`、`bpm_*`、`QRTZ_*`、`yudao_demo*` 等 |
+| 所有表对应的 DO | **不做表名相关修改** | **已明确** | 不重命名 DO 类，不改 `@TableName`、字段及字段映射；包名迁移除外 |
+| `芋道管理系统`、`芋道快速开发平台`、`芋道源码`、`若依` | `项目管理平台` | 仅替换产品展示文案 | Swagger、水印、横幅、初始化业务数据、README 等；历史来源说明除外 |
 
-说明：
+### 1.1 名称使用规则
 
-- Maven `groupId` 与 Java 包名可以不同，不要求强制一致。
-- 如果只改产品显示名称，可以保留 `cn.iocoder.yudao` 包名、`yudao-*` 模块名和 `yudao:` 配置前缀，风险会小很多。
-- 如果彻底修改配置前缀 `yudao`，必须同步修改所有 `@ConfigurationProperties`、`@Value`、`@ConditionalOnProperty`、YAML、测试配置和横幅变量。
+- Maven `groupId` 继续使用 `cn.iocoder.boot`，不要因为 Java 包名改为 `cn.iocoder.pms` 而同步修改。
+- 根 artifact、模块 artifact、模块目录和 `yudao:` 配置前缀统一由 `yudao` 改为 `pms`。
+- Java 包名统一由 `cn.iocoder.yudao` 改为 `cn.iocoder.pms`；除表对应 DO 外，`Yudao*` 类和文件改为 `Pms*`。
+- 数据库名统一改为 `pms-pro`。`pms-pro-jdk8` 等从库名称按同一规则处理；下划线或大写形式只用于原本采用该形式的数据库或示例，不要求机械转换。
+- **只修改数据库名，不修改任何表名。** 所有 `@TableName` 的值、SQL 中的 `CREATE TABLE`、`ALTER TABLE`、`INSERT INTO`、`UPDATE` 和查询引用均保持原表名。
+- **表对应的 DO 不重命名，也不修改字段或字段映射。** 全局包名迁移时，DO 文件的 `package` 声明、`import` 和被其他类引用的全限定名仍需随包路径变化；这是包迁移，不是表结构或 DO 映射调整。
+- 数据库名与项目/仓库名分别使用 `pms-pro` 和 `project-management-service`，不得互相替换。本地仓库根目录目标为 `D:\workspace\project-management-service`；远程仓库目标名为 `project-management-service`，但远程平台改名和 `origin` 更新需按第 11 节执行。
+- 品牌替换只面向当前项目的展示名称。**MIT 许可证中的原版权声明、有技术溯源价值的 `@author` 和上游 Issue/PR 链接不做机械替换**；“若依”出现在框架来源、版权或历史说明中时，也应保留其原始含义。
+- 外部依赖中的 `cn.iocoder.spring-ai`、`cn.iocoder.spring-ai-alibaba`、`cn.iocoder.ureport2` 等不属于本项目包名，不能改为 `cn.iocoder.pms`。
 
 ## 2. 扫描结果概览
 
 - 共发现约 **974 个 Java 文件**包含 `cn.iocoder.yudao`，需要迁移包目录、包声明、import 和字符串中的全限定类名。
-- 其中约 **544 个 Java 文件**包含“芋道”或“芋艿”，多数是 `@author` 注释，不影响运行，可单独决定是否清理。
-- 共有 **33 个 `Yudao*.java` 源文件**，需要决定是否同步重命名类和文件名。
+- 其中约 **544 个 Java 文件**包含“芋道”或“芋艿”，多数是 `@author` 注释，不影响运行，按第 1.1 节和第 9.3 节单独处理。
+- 共有 **33 个 `Yudao*.java` 源文件**（32 个主代码文件、1 个测试文件），按映射重命名为 `Pms*.java`；若其中存在表对应的 DO，则按第 4.4 节保留 DO 类名，仅迁移包名。
 - 共 **20 个 `pom.xml`** 包含旧 Maven 坐标、旧模块名或原项目链接。
 - 有 **10 个自动配置导入文件**、**2 个 `spring.factories`**、**2 个验证码 SPI 文件**需要同步全限定类名。
-- `sql/mysql/init.sql` 中存在旧数据库名、品牌数据、文件客户端类名、Quartz 类名、演示表名和旧图片域名。
+- `sql/mysql/init.sql` 中存在旧数据库名、品牌数据、文件客户端类名、Quartz 类名和旧图片域名，以及按要求保留不变的 `yudao_demo*` 表名。
 - 当前工作区没有前端工程；前端系统名、Logo、浏览器标题等不在本次扫描范围内。
 
 ## 3. 必须修改：Maven 与模块目录
@@ -41,43 +52,45 @@
 
 需要修改：
 
-- 第 6 行：`<groupId>cn.iocoder.boot</groupId>`
-- 第 7 行：根 `<artifactId>yudao</artifactId>`
-- 第 10—19 行：`<modules>` 中的模块目录名
-- 第 22 行：`<description>芋道项目基础脚手架</description>`
-- 第 23 行：原项目 `<url>`，按需替换为新项目地址
-- 第 43—47 行：`yudao-dependencies` 的内部依赖坐标
+- 第 6 行：`<groupId>cn.iocoder.boot</groupId>` **保持不变**。
+- 第 7 行：根 `<artifactId>yudao</artifactId>` 改为 `pms`。
+- 第 10—19 行：`<modules>` 中的模块目录名按第 3.2 节修改。
+- 第 22 行：`<description>芋道项目基础脚手架</description>` 改为当前项目描述，例如 `项目管理平台基础脚手架`。
+- 第 23 行：原项目 `<url>` 按需替换为新项目地址；尚未确定地址时可移除或保留，不要填写虚构地址。
+- 第 43—47 行：内部依赖的 `groupId` 仍为 `cn.iocoder.boot`，`artifactId` 改为 `pms-dependencies`。
 
 ### 3.2 需要重命名的模块目录
 
-以下目录名和对应 `artifactId` 应保持一致：
+目录名和对应 `artifactId` 应保持一致：
 
-- `yudao-dependencies`
-- `yudao-framework`
-- `yudao-server`
-- `yudao-module-system`
-- `yudao-module-infra`
-- `yudao-module-bpm`
+| 旧目录 / artifactId | 新目录 / artifactId |
+|---|---|
+| `yudao-dependencies` | `pms-dependencies` |
+| `yudao-framework` | `pms-framework` |
+| `yudao-server` | `pms-server` |
+| `yudao-module-system` | `pms-module-system` |
+| `yudao-module-infra` | `pms-module-infra` |
+| `yudao-module-bpm` | `pms-module-bpm` |
 
-`yudao-framework` 下还有 13 个子模块：
+`yudao-framework` 下 13 个子模块统一将 `yudao-` 前缀改为 `pms-`：
 
-- `yudao-common`
-- `yudao-spring-boot-starter-biz-data-permission`
-- `yudao-spring-boot-starter-biz-ip`
-- `yudao-spring-boot-starter-biz-tenant`
-- `yudao-spring-boot-starter-excel`
-- `yudao-spring-boot-starter-job`
-- `yudao-spring-boot-starter-mq`
-- `yudao-spring-boot-starter-mybatis`
-- `yudao-spring-boot-starter-protection`
-- `yudao-spring-boot-starter-redis`
-- `yudao-spring-boot-starter-security`
-- `yudao-spring-boot-starter-test`
-- `yudao-spring-boot-starter-web`
+- `pms-common`
+- `pms-spring-boot-starter-biz-data-permission`
+- `pms-spring-boot-starter-biz-ip`
+- `pms-spring-boot-starter-biz-tenant`
+- `pms-spring-boot-starter-excel`
+- `pms-spring-boot-starter-job`
+- `pms-spring-boot-starter-mq`
+- `pms-spring-boot-starter-mybatis`
+- `pms-spring-boot-starter-protection`
+- `pms-spring-boot-starter-redis`
+- `pms-spring-boot-starter-security`
+- `pms-spring-boot-starter-test`
+- `pms-spring-boot-starter-web`
 
 ### 3.3 所有需要检查的 POM
 
-共 20 个：
+共 20 个。下列为改名前的当前路径，实施时目录会按第 3.2 节同步重命名：
 
 1. `pom.xml`
 2. `yudao-dependencies/pom.xml`
@@ -102,17 +115,18 @@
 
 每个 POM 需检查：
 
-- 自身 `<groupId>`、`<artifactId>`
-- `<parent>` 坐标
-- 内部模块依赖的 `<groupId>`、`<artifactId>`
-- `yudao-dependencies` 中内部模块的依赖管理
-- `<description>`、`<url>` 等品牌或原仓库信息
+- 自身 `<groupId>`：外部继承或显式声明的 `cn.iocoder.boot` 不变。
+- 自身 `<artifactId>`：内部模块按 `yudao-*` → `pms-*` 修改。
+- `<parent>` 中的 `artifactId`。
+- 内部模块依赖的 `<artifactId>`。
+- `pms-dependencies` 中内部模块的依赖管理。
+- `<description>`、`<url>` 等品牌或原仓库信息。
 
 重点文件：
 
-- `yudao-server/pom.xml:12`：`<artifactId>yudao-server</artifactId>`
-- `yudao-server/pom.xml:59`：`<finalName>${project.artifactId}</finalName>`，修改 artifact 后构建产物名称会自动变化
-- `yudao-dependencies/pom.xml`：集中维护全部内部 starter 和模块坐标，不能遗漏
+- 当前 `yudao-server/pom.xml:12`：`<artifactId>yudao-server</artifactId>` 改为 `pms-server`。
+- 当前 `yudao-server/pom.xml:59`：`<finalName>${project.artifactId}</finalName>` 保持不变，构建产物会自动变为 `pms-server.jar`。
+- `pms-dependencies/pom.xml`：集中维护全部内部 starter 和模块坐标，不能遗漏。
 
 ### 3.4 不应盲目替换的外部 Maven 坐标
 
@@ -122,100 +136,130 @@
 - `cn.iocoder.spring-ai-alibaba`
 - `cn.iocoder.ureport2`
 
-当前 POM 中未发现实际的 `yudao-milo` 依赖，但 `ProjectReactor` 已包含对 `yudao-milo` 外部坐标的保护。后续合并其他模块时仍需检查。
+当前 POM 中未发现实际的 `yudao-milo` 依赖，但 `ProjectReactor` 已包含对 `yudao-milo` 外部坐标的保护。后续合并其他模块时仍需检查；如果新增 `yudao-milo-*` 外部依赖，其 artifactId 也不能改为 `pms-milo-*`。
 
 ## 4. 必须修改：Java 包名、类名与字符串
 
 ### 4.1 Java 包根目录
 
-各模块的以下目录需要迁移到新包路径：
+各模块的以下目录：
 
 ```text
 src/main/java/cn/iocoder/yudao
 src/test/java/cn/iocoder/yudao
 ```
 
+统一迁移为：
+
+```text
+src/main/java/cn/iocoder/pms
+src/test/java/cn/iocoder/pms
+```
+
 涉及：
 
-- `yudao-framework` 下全部子模块的主代码和测试代码
-- `yudao-module-system`
-- `yudao-module-infra`
-- `yudao-module-bpm`
-- `yudao-server`
+- `pms-framework` 下全部子模块的主代码和测试代码
+- `pms-module-system`
+- `pms-module-infra`
+- `pms-module-bpm`
+- `pms-server`
 
 每个 Java 文件需同步：
 
 - `package` 声明
 - `import`
 - 同模块中的全限定类名
-- Javadoc、字符串、注解和配置值里的旧包名
+- Javadoc、字符串、注解和配置值中的旧包名
 - 测试资源、SPI、自动配置文件中的类名
 
 ### 4.2 启动类与扫描包
 
-文件：
+当前文件：
 
 `yudao-server/src/main/java/cn/iocoder/yudao/server/YudaoServerApplication.java`
 
+目标文件：
+
+`pms-server/src/main/java/cn/iocoder/pms/server/PmsServerApplication.java`
+
 需要修改：
 
-- 包名、类名、文件名
-- 第 15 行：`${yudao.info.base-package}` 注释
-- 第 16 行：`scanBasePackages` 中的两个 `${yudao.info.base-package}`
-- 第 17、24、25 行：启动类类名引用
-- 第 13、20—31 行：作者和原教程链接，可按需清理
+- 包名、类名、文件名。
+- `${yudao.info.base-package}` 改为 `${pms.info.base-package}`。
+- `scanBasePackages` 中两处占位符同步修改。
+- 启动类类名引用改为 `PmsServerApplication`。
+- 作者和原教程链接按第 9.3 节处理，不要求删除。
 
-文件：
+当前文件：
 
 `yudao-framework/yudao-spring-boot-starter-mybatis/src/main/java/cn/iocoder/yudao/framework/mybatis/config/YudaoMybatisAutoConfiguration.java`
 
-- 第 43 行：`@MapperScan(value = "${yudao.info.base-package}", ...)`
-- 类名和文件名如更换，还需同步自动配置导入文件。
+目标类：
+
+`cn.iocoder.pms.framework.mybatis.config.PmsMybatisAutoConfiguration`
+
+- `@MapperScan(value = "${yudao.info.base-package}", ...)` 改为 `${pms.info.base-package}`。
+- 类名、文件名和自动配置导入文件同步改为 `PmsMybatisAutoConfiguration`。
 
 ### 4.3 `Yudao` 前缀类
 
-可通过以下文件模式获得完整列表：
+除表对应的 DO 外，所有匹配以下模式的主代码和测试代码文件均按 `Yudao` → `Pms` 重命名，并同步类名、构造器、引用和注册信息。DO 例外仅适用于类名和映射，包名仍按第 4.1 节迁移：
 
 ```text
 **/src/main/java/**/Yudao*.java
 **/src/test/java/**/Yudao*.java
 ```
 
-主要包括：
+主要映射包括：
 
-- `YudaoServerApplication`
-- `YudaoWebAutoConfiguration`
-- `YudaoSecurityAutoConfiguration`
-- `YudaoMybatisAutoConfiguration`
-- `YudaoDataSourceAutoConfiguration`
-- `YudaoRedisAutoConfiguration`
-- `YudaoCacheAutoConfiguration`
-- `YudaoCacheProperties`
-- `YudaoTenantAutoConfiguration`
-- `YudaoDataPermissionAutoConfiguration`
-- `YudaoDeptDataPermissionAutoConfiguration`
-- `YudaoFileAutoConfiguration`
-- `YudaoCaptchaConfiguration`
-- `YudaoQuartzAutoConfiguration`
-- `YudaoAsyncAutoConfiguration`
-- `YudaoRabbitMQAutoConfiguration`
-- `YudaoRedisMQProducerAutoConfiguration`
-- `YudaoRedisMQConsumerAutoConfiguration`
-- `YudaoApiSignatureAutoConfiguration`
-- `YudaoRateLimiterConfiguration`
-- `YudaoIdempotentConfiguration`
-- `YudaoLock4jConfiguration`
-- `YudaoApiEncryptAutoConfiguration`
-- `YudaoJacksonAutoConfiguration`
-- `YudaoSwaggerAutoConfiguration`
-- `YudaoXssAutoConfiguration`
-- `YudaoApiLogAutoConfiguration`
-- `YudaoOperateLogConfiguration`
-- `YudaoWebSecurityConfigurerAdapter`
-- `YudaoSqlInjector`
-- 其他测试及自动配置类
+| 旧类名 | 新类名 |
+|---|---|
+| `YudaoServerApplication` | `PmsServerApplication` |
+| `YudaoWebAutoConfiguration` | `PmsWebAutoConfiguration` |
+| `YudaoSecurityAutoConfiguration` | `PmsSecurityAutoConfiguration` |
+| `YudaoMybatisAutoConfiguration` | `PmsMybatisAutoConfiguration` |
+| `YudaoDataSourceAutoConfiguration` | `PmsDataSourceAutoConfiguration` |
+| `YudaoRedisAutoConfiguration` | `PmsRedisAutoConfiguration` |
+| `YudaoCacheAutoConfiguration` | `PmsCacheAutoConfiguration` |
+| `YudaoCacheProperties` | `PmsCacheProperties` |
+| `YudaoTenantAutoConfiguration` | `PmsTenantAutoConfiguration` |
+| `YudaoDataPermissionAutoConfiguration` | `PmsDataPermissionAutoConfiguration` |
+| `YudaoDeptDataPermissionAutoConfiguration` | `PmsDeptDataPermissionAutoConfiguration` |
+| `YudaoDictAutoConfiguration` | `PmsDictAutoConfiguration` |
+| `YudaoTranslateAutoConfiguration` | `PmsTranslateAutoConfiguration` |
+| `YudaoFileAutoConfiguration` | `PmsFileAutoConfiguration` |
+| `YudaoCaptchaConfiguration` | `PmsCaptchaConfiguration` |
+| `YudaoQuartzAutoConfiguration` | `PmsQuartzAutoConfiguration` |
+| `YudaoAsyncAutoConfiguration` | `PmsAsyncAutoConfiguration` |
+| `YudaoRabbitMQAutoConfiguration` | `PmsRabbitMQAutoConfiguration` |
+| `YudaoRedisMQProducerAutoConfiguration` | `PmsRedisMQProducerAutoConfiguration` |
+| `YudaoRedisMQConsumerAutoConfiguration` | `PmsRedisMQConsumerAutoConfiguration` |
+| `YudaoApiSignatureAutoConfiguration` | `PmsApiSignatureAutoConfiguration` |
+| `YudaoRateLimiterConfiguration` | `PmsRateLimiterConfiguration` |
+| `YudaoIdempotentConfiguration` | `PmsIdempotentConfiguration` |
+| `YudaoLock4jConfiguration` | `PmsLock4jConfiguration` |
+| `YudaoApiEncryptAutoConfiguration` | `PmsApiEncryptAutoConfiguration` |
+| `YudaoJacksonAutoConfiguration` | `PmsJacksonAutoConfiguration` |
+| `YudaoSwaggerAutoConfiguration` | `PmsSwaggerAutoConfiguration` |
+| `YudaoXssAutoConfiguration` | `PmsXssAutoConfiguration` |
+| `YudaoApiLogAutoConfiguration` | `PmsApiLogAutoConfiguration` |
+| `YudaoOperateLogConfiguration` | `PmsOperateLogConfiguration` |
+| `YudaoWebSecurityConfigurerAdapter` | `PmsWebSecurityConfigurerAdapter` |
+| `YudaoSqlInjector` | `PmsSqlInjector` |
 
-如果保留这些类名，只迁移包名，也可以运行；但旧品牌会保留在代码和自动配置注册信息中。
+上表未列出的其他 `Yudao*` 测试类和自动配置类也按同一规则处理。只修改类名而不修改包名或注册文件，会导致编译或自动配置加载失败。
+
+### 4.4 DO 与表映射保持不变
+
+本项目所有数据库表名保持不变，因此 DO 层不做与表改名有关的调整：
+
+- 不因为表名包含 `yudao_` 而重命名 `yudao_demo*` 表，也不修改对应 DO 的 `@TableName`。
+- 不批量给 DO 类增加、删除或替换 `Pms` 前缀；DO 类名保持原样。
+- 不修改 DO 字段、`@TableId`、`@TableField` 及其他表字段映射。
+- Mapper、XML 或 SQL 中引用的表名保持原样；本次仅在确实存在旧包名时修改 namespace、resultType 等类型全限定名。
+- DO 文件仍位于统一迁移后的 `cn.iocoder.pms` 包下，因此其 `package`、`import` 和其他类对它的类型引用需要随第 4.1 节调整。
+
+简言之：**包路径可以变，DO 类名与表映射不变。**
 
 ## 5. 必须修改：Spring SPI 与资源注册
 
@@ -229,34 +273,43 @@ src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoCo
 
 涉及模块：
 
-- `yudao-spring-boot-starter-biz-data-permission`
-- `yudao-spring-boot-starter-biz-tenant`
-- `yudao-spring-boot-starter-excel`
-- `yudao-spring-boot-starter-job`
-- `yudao-spring-boot-starter-mq`
-- `yudao-spring-boot-starter-mybatis`
-- `yudao-spring-boot-starter-protection`
-- `yudao-spring-boot-starter-redis`
-- `yudao-spring-boot-starter-security`
-- `yudao-spring-boot-starter-web`
+- `pms-spring-boot-starter-biz-data-permission`
+- `pms-spring-boot-starter-biz-tenant`
+- `pms-spring-boot-starter-excel`
+- `pms-spring-boot-starter-job`
+- `pms-spring-boot-starter-mq`
+- `pms-spring-boot-starter-mybatis`
+- `pms-spring-boot-starter-protection`
+- `pms-spring-boot-starter-redis`
+- `pms-spring-boot-starter-security`
+- `pms-spring-boot-starter-web`
 
-文件中的每一行都是自动配置类全限定名。包名或类名变化后必须同步，否则对应自动配置可能不生效。
+文件中的每一行都是自动配置类全限定名，需要同时完成：
+
+```text
+cn.iocoder.yudao...YudaoXxxAutoConfiguration
+→ cn.iocoder.pms...PmsXxxAutoConfiguration
+```
+
+修改后必须逐行确认对应 `.class` 文件存在，否则相关自动配置可能不生效。
 
 ### 5.2 2 个 `spring.factories`
 
-- `yudao-framework/yudao-spring-boot-starter-biz-tenant/src/main/resources/META-INF/spring.factories`
-  - `TenantKafkaEnvironmentPostProcessor` 的全限定名
-- `yudao-framework/yudao-spring-boot-starter-mybatis/src/main/resources/META-INF/spring.factories`
-  - `IdTypeEnvironmentPostProcessor` 的全限定名
+- `pms-framework/pms-spring-boot-starter-biz-tenant/src/main/resources/META-INF/spring.factories`
+  - 更新 `TenantKafkaEnvironmentPostProcessor` 的包名。
+- `pms-framework/pms-spring-boot-starter-mybatis/src/main/resources/META-INF/spring.factories`
+  - 更新 `IdTypeEnvironmentPostProcessor` 的包名。
+
+这两个类本身没有 `Yudao` 前缀，只需修改全限定包名。
 
 ### 5.3 2 个验证码 SPI 文件
 
 文件名属于第三方验证码组件接口，**只改文件内容中的实现类名，不需要改文件名**：
 
-- `yudao-module-system/src/main/resources/META-INF/services/com.anji.captcha.service.CaptchaService`
-  - 当前内容：`cn.iocoder.yudao.module.system.framework.captcha.core.PictureWordCaptchaServiceImpl`
-- `yudao-module-system/src/main/resources/META-INF/services/com.anji.captcha.service.CaptchaCacheService`
-  - 当前内容：`cn.iocoder.yudao.module.system.framework.captcha.core.RedisCaptchaServiceImpl`
+- `pms-module-system/src/main/resources/META-INF/services/com.anji.captcha.service.CaptchaService`
+  - 改为 `cn.iocoder.pms.module.system.framework.captcha.core.PictureWordCaptchaServiceImpl`
+- `pms-module-system/src/main/resources/META-INF/services/com.anji.captcha.service.CaptchaCacheService`
+  - 改为 `cn.iocoder.pms.module.system.framework.captcha.core.RedisCaptchaServiceImpl`
 
 ### 5.4 MyBatis 资源
 
@@ -266,94 +319,96 @@ src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoCo
 
 - `application.yaml`
 - 三个模块的 `application-unit-test.yaml`
-- `type-aliases-package`
-- `${yudao.info.base-package}` 及其配置键（如果修改配置前缀）
+- `type-aliases-package`：改为 `cn.iocoder.pms` 下的对应包。
+- `${yudao.info.base-package}`：改为 `${pms.info.base-package}`。
 
 ## 6. 必须修改或确认：应用配置
 
 ### 6.1 主配置
 
-文件：`yudao-server/src/main/resources/application.yaml`
+当前文件：`yudao-server/src/main/resources/application.yaml`\
+目标文件：`pms-server/src/main/resources/application.yaml`
 
-| 行号附近 | 配置内容 | 处理方式 |
-|---|---|---|
-| 3 | `spring.application.name: yudao-server` | 改为新应用名；同时影响日志文件名、MQ 分组等 |
-| 79 | `mybatis-plus.type-aliases-package` | 同步新包名和配置键 |
-| 111 | `aj.captcha.water-mark: 芋道源码` | 改为新品牌或按需要关闭水印 |
-| 204 | `spring.ai.mcp.server.name: yudao-mcp-server` | 可选修改 MCP 服务名 |
-| 219、326 | 两处顶层 `yudao:` | 若改配置前缀，两处都要改 |
-| 321 | `index-prefix: yudao_ai1_knowledge` | 可选修改 ES 索引前缀；已有数据需考虑迁移 |
-| 329 | `yudao.info.base-package: cn.iocoder.yudao` | 必须同步新包名 |
-| 332 | `yudao.web.admin-ui.url` | 改为新前端地址 |
-| 382 | `yudao.swagger.title: 芋道快速开发平台` | 改为新产品名 |
-| 383—388 | Swagger 描述、版本变量、URL、邮箱、许可证地址 | 按新项目信息修改 |
-| 390 | `yudao.codegen.base-package` | 同步代码生成默认包名 |
-
-注意：文件中 `yudao:` 出现于多个 YAML 文档段，不能只改其中一处。
+| 配置内容 | 处理方式 |
+|---|---|
+| `spring.application.name: yudao-server` | 改为 `pms-server`；同时影响日志文件名、MQ 分组等 |
+| `mybatis-plus.type-aliases-package` | 同步为 `cn.iocoder.pms` 下的新包名和 `pms` 配置键 |
+| `aj.captcha.water-mark: 芋道源码` | 改为 `项目管理平台`，或按需要关闭水印 |
+| `spring.ai.mcp.server.name: yudao-mcp-server` | 可选改为 `pms-mcp-server` |
+| 两处顶层 `yudao:` | 均改为 `pms:`；文件包含多个 YAML 文档段，不能只改一处 |
+| `index-prefix: yudao_ai1_knowledge` | 可选改为 `pms_ai1_knowledge`；已有 ES 数据需考虑迁移或重建索引 |
+| `yudao.info.base-package: cn.iocoder.yudao` | 改为 `pms.info.base-package: cn.iocoder.pms` |
+| `yudao.web.admin-ui.url` | 配置键改为 `pms.web.admin-ui.url`，值按新前端地址修改 |
+| `yudao.swagger.title: 芋道快速开发平台` | 改为 `pms.swagger.title: 项目管理平台` |
+| Swagger 描述、版本变量、URL、邮箱、许可证地址 | 配置键统一为 `pms.swagger.*`；仅在已有真实新项目信息时替换对应值，原许可证或上游来源链接可保留，不要填写虚构地址 |
+| `yudao.codegen.base-package: ${yudao.info.base-package}` | 改为 `pms.codegen.base-package: ${pms.info.base-package}`，继续引用统一基础包配置 |
 
 ### 6.2 本地环境配置
 
-文件：`yudao-server/src/main/resources/application-local.yaml`
+当前文件：`yudao-server/src/main/resources/application-local.yaml`
 
 需要检查：
 
-- 第 51—59 行：MySQL、PostgreSQL、SQL Server、DM、HighGo 等示例连接中的 `ruoyi-vue-pro`、`RUOYI_VUE_PRO`
-- 第 72 行：从库数据库名 `ruoyi-vue-pro-jdk8`
-- 第 77、88 行：注释中的 TDengine、IoTDB 数据库名
-- 第 200—222 行：MyBatis 日志级别的 `cn.iocoder.yudao.*` 包名
-- 第 258 行起：`yudao:` 自定义配置段
-- 第 255、257 行附近：“芋道”注释
+- MySQL、PostgreSQL、SQL Server、DM、HighGo 等示例连接中的 `ruoyi-vue-pro`、`RUOYI_VUE_PRO`，按对应环境改为 `pms-pro` 或其实际大小写/下划线形式。
+- 从库数据库名 `ruoyi-vue-pro-jdk8`：如继续使用该独立从库，改为 `pms-pro-jdk8`；如从库实际名称不同，以实际部署为准，但不要继续使用旧主库名 `ruoyi-vue-pro`。
+- 注释中的 TDengine、IoTDB 数据库名不属于本次关系型数据库改名范围，按实际部署处理。
+- MyBatis 日志级别的 `cn.iocoder.yudao.*` 改为 `cn.iocoder.pms.*`。
+- `yudao:` 自定义配置段统一改为 `pms:`。
+- “芋道”产品注释改为 `项目管理平台`；涉及来源说明的注释可保留。
 
-数据库密码、第三方密钥等环境相关内容不属于品牌改名范围，本文不复制这些敏感值；实施时也不应把真实密钥写入公开文档或提交到仓库。
+数据库密码、第三方密钥等环境相关内容不属于品牌改名范围。实施时不应把真实密钥写入公开文档或提交到仓库。
 
 ### 6.3 开发环境配置
 
-文件：`yudao-server/src/main/resources/application-dev.yaml`
+当前文件：`yudao-server/src/main/resources/application-dev.yaml`
 
 需要检查：
 
-- 第 50、55 行：主库、从库 URL 中的 `ruoyi-vue-pro`
-- 第 60、71 行：注释中的时序数据库名
-- 第 202 行起：`yudao:` 自定义配置段
-- 第 199、201 行附近：“芋道”注释
+- 主库、从库 URL 中的 `ruoyi-vue-pro` 统一改为 `pms-pro`；从库使用独立名称时按第 6.2 节规则同步。
+- 注释中的时序数据库名。
+- `yudao:` 自定义配置段统一改为 `pms:`。
+- “芋道”产品注释按第 6.2 节同一规则处理。
 
 ### 6.4 单元测试配置
 
-以下三个文件均需同步 `spring.datasource.name: ruoyi-vue-pro`、`yudao.info.base-package` 和包名：
+以下三个文件均需同步数据库名、`pms.info.base-package` 和 Java 包名：
 
-- `yudao-module-system/src/test/resources/application-unit-test.yaml`
-- `yudao-module-infra/src/test/resources/application-unit-test.yaml`
-- `yudao-module-bpm/src/test/resources/application-unit-test.yaml`
+- `pms-module-system/src/test/resources/application-unit-test.yaml`
+- `pms-module-infra/src/test/resources/application-unit-test.yaml`
+- `pms-module-bpm/src/test/resources/application-unit-test.yaml`
 
-其中 infra、bpm 配置还包含 `type-aliases-package`。
+具体包括：
 
-### 6.5 如果修改 `yudao` 配置前缀
+- `spring.datasource.name: ruoyi-vue-pro`：改为 `pms-pro`，并同步测试环境中创建数据库的脚本、容器环境变量和连接 URL。
+- `yudao.info.base-package` → `pms.info.base-package: cn.iocoder.pms`。
+- infra、bpm 配置中的 `type-aliases-package` 同步为新包名。
+- 测试代码中通过 `${yudao.tenant.enable}` 等字符串读取的配置键也要修改。
 
-除 YAML 外，还必须修改以下 Java 配置键及相关测试：
+### 6.5 `yudao` 配置前缀统一改为 `pms`
 
-| 文件（相对各模块 `src/main/java` 下） | 配置键 |
+本次按第 1 节决策修改配置前缀。除 YAML 外，还必须修改以下 Java 配置键及相关测试：
+
+| 当前文件（相对各模块 `src/main/java` 下） | 旧配置键 → 新配置键 |
 |---|---|
-| `cn/iocoder/yudao/framework/redis/config/YudaoCacheProperties.java` | `yudao.cache` |
-| `cn/iocoder/yudao/framework/web/config/WebProperties.java` | `yudao.web` |
-| `cn/iocoder/yudao/framework/swagger/config/SwaggerProperties.java` | `yudao.swagger` |
-| `cn/iocoder/yudao/framework/security/config/SecurityProperties.java` | `yudao.security` |
-| `cn/iocoder/yudao/framework/tenant/config/TenantProperties.java` | `yudao.tenant` |
-| `cn/iocoder/yudao/framework/tenant/config/YudaoTenantAutoConfiguration.java` | `yudao.tenant.enable` |
-| `cn/iocoder/yudao/framework/tenant/core/util/TenantUtils.java` | `yudao.tenant.enable` |
-| `cn/iocoder/yudao/framework/xss/config/XssProperties.java` | `yudao.xss` |
-| `cn/iocoder/yudao/framework/xss/config/YudaoXssAutoConfiguration.java` | `yudao.xss.enable` |
-| `cn/iocoder/yudao/framework/encrypt/config/ApiEncryptProperties.java` | `yudao.api-encrypt` |
-| `cn/iocoder/yudao/framework/encrypt/config/YudaoApiEncryptAutoConfiguration.java` | `yudao.api-encrypt.enable` |
-| `cn/iocoder/yudao/framework/apilog/config/YudaoApiLogAutoConfiguration.java` | `yudao.access-log` |
-| `cn/iocoder/yudao/framework/web/config/YudaoWebAutoConfiguration.java` | `yudao.demo` |
-| `cn/iocoder/yudao/module/system/service/auth/AdminAuthServiceImpl.java` | `${yudao.captcha.enable:true}` |
-| `cn/iocoder/yudao/module/bpm/framework/flowable/config/BpmHttpRequestProperties.java` | `yudao.bpm.http-request` |
-| `cn/iocoder/yudao/framework/mybatis/config/YudaoMybatisAutoConfiguration.java` | `${yudao.info.base-package}` |
-| `cn/iocoder/yudao/server/YudaoServerApplication.java` | `${yudao.info.base-package}` |
+| `cn/iocoder/yudao/framework/redis/config/YudaoCacheProperties.java` | `yudao.cache` → `pms.cache` |
+| `cn/iocoder/yudao/framework/web/config/WebProperties.java` | `yudao.web` → `pms.web` |
+| `cn/iocoder/yudao/framework/swagger/config/SwaggerProperties.java` | `yudao.swagger` → `pms.swagger` |
+| `cn/iocoder/yudao/framework/security/config/SecurityProperties.java` | `yudao.security` → `pms.security` |
+| `cn/iocoder/yudao/framework/tenant/config/TenantProperties.java` | `yudao.tenant` → `pms.tenant` |
+| `cn/iocoder/yudao/framework/tenant/config/YudaoTenantAutoConfiguration.java` | `yudao.tenant.enable` → `pms.tenant.enable` |
+| `cn/iocoder/yudao/framework/tenant/core/util/TenantUtils.java` | `yudao.tenant.enable` → `pms.tenant.enable` |
+| `cn/iocoder/yudao/framework/xss/config/XssProperties.java` | `yudao.xss` → `pms.xss` |
+| `cn/iocoder/yudao/framework/xss/config/YudaoXssAutoConfiguration.java` | `yudao.xss.enable` → `pms.xss.enable` |
+| `cn/iocoder/yudao/framework/encrypt/config/ApiEncryptProperties.java` | `yudao.api-encrypt` → `pms.api-encrypt` |
+| `cn/iocoder/yudao/framework/encrypt/config/YudaoApiEncryptAutoConfiguration.java` | `yudao.api-encrypt.enable` → `pms.api-encrypt.enable` |
+| `cn/iocoder/yudao/framework/apilog/config/YudaoApiLogAutoConfiguration.java` | `yudao.access-log` → `pms.access-log` |
+| `cn/iocoder/yudao/framework/web/config/YudaoWebAutoConfiguration.java` | `yudao.demo` → `pms.demo` |
+| `cn/iocoder/yudao/module/system/service/auth/AdminAuthServiceImpl.java` | `${yudao.captcha.enable:true}` → `${pms.captcha.enable:true}` |
+| `cn/iocoder/yudao/module/bpm/framework/flowable/config/BpmHttpRequestProperties.java` | `yudao.bpm.http-request` → `pms.bpm.http-request` |
+| `cn/iocoder/yudao/framework/mybatis/config/YudaoMybatisAutoConfiguration.java` | `${yudao.info.base-package}` → `${pms.info.base-package}` |
+| `cn/iocoder/yudao/server/YudaoServerApplication.java` | `${yudao.info.base-package}` → `${pms.info.base-package}` |
 
-还需搜索所有测试中的相同字符串，例如 `TenantUtilsTest`。
-
-**为降低风险，可以只改 Java 包和 Maven 模块，保留 `yudao:` 配置前缀。**
+实施后表中文件路径应迁移到 `cn/iocoder/pms`，`Yudao*` 类名应改为 `Pms*`。还需全局搜索测试中的相同字符串，例如 `TenantUtilsTest`，避免测试仍设置旧配置键。
 
 ## 7. 必须检查：SQL 与已有数据库
 
@@ -361,22 +416,28 @@ src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoCo
 
 这是当前唯一的初始化 SQL，约 4.25 MB。它同时包含表结构、初始化数据和演示数据，不能只做简单文本替换后就认为数据库迁移完成。
 
-### 7.1 数据库名
+### 7.1 只修改数据库名，不修改表名
 
-旧值：`ruoyi-vue-pro`，以及注释或其他数据库示例中的 `RUOYI_VUE_PRO`、`ruoyi_vue_pro`。
+旧数据库名：`ruoyi-vue-pro`，以及注释或其他数据库示例中的 `RUOYI_VUE_PRO`、`ruoyi_vue_pro`。
 
-出现位置包括：
+目标数据库名：`pms-pro`。原本采用大写或下划线形式的示例，按对应数据库的命名规则调整为实际的 `pms-pro`、`PMS_PRO` 或 `pms_pro`，不要混用。
 
-- 第 16 行文件头 `Source Schema`
-- 第 10443、10774 行附近的导出信息
-- 第 10723 行附近的执行说明
-- 第 11398 行附近的表结构注释
+数据库名出现位置包括：
 
-该 SQL 没有完整的 `CREATE DATABASE` 语句。若修改 JDBC 连接中的数据库名，需要先创建新数据库，再导入 SQL。
+- 文件头 `Source Schema`
+- 导出信息
+- 执行说明
+- 表结构或导出工具生成的 Schema 注释
+
+该 SQL 没有完整的 `CREATE DATABASE` 语句。全新部署时，先创建 `pms-pro`，再导入 SQL；已有环境需要通过备份恢复、导出导入或其他受支持方式迁移到 `pms-pro`，并同步修改所有 JDBC 配置。**迁移只改变数据库 Schema 名称，不重命名其中任何表。**
+
+`pms-pro` 含连字符，手写 `CREATE DATABASE`、`USE` 或带库名限定的 SQL 时，MySQL 等数据库应使用反引号引用为 `` `pms-pro` ``；不要在手写脚本中误写成下划线名称 `pms_pro`，除非目标数据库实际采用该名称。
+
+对 `init.sql` 中旧库名的修改仅限 Schema 名、连接说明和限定名中的数据库部分。不得把表名、字段名、DO 映射或业务数据里恰好出现的 `ruoyi-vue-pro` 一概替换。
 
 ### 7.2 文件客户端 JSON 中的类名
 
-`infra_file_config.config` 的 `@class` 保存了旧全限定类名，涉及：
+`infra_file_config.config` 的 `@class` 保存了旧全限定类名。包名迁移后，新数据应使用 `cn.iocoder.pms`，涉及：
 
 - `DBFileClientConfig`
 - `S3FileClientConfig`
@@ -385,8 +446,8 @@ src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoCo
 
 源码映射位置：
 
-- `yudao-module-infra/src/main/java/cn/iocoder/yudao/module/infra/framework/file/core/client/FileClientConfig.java:18-24`
-- `yudao-module-infra/src/main/java/cn/iocoder/yudao/module/infra/dal/dataobject/file/FileConfigDO.java:80-110`
+- 当前 `yudao-module-infra/src/main/java/cn/iocoder/yudao/module/infra/framework/file/core/client/FileClientConfig.java:18-24`
+- 当前 `yudao-module-infra/src/main/java/cn/iocoder/yudao/module/infra/dal/dataobject/file/FileConfigDO.java:80-110`
 
 注意：
 
@@ -394,6 +455,7 @@ src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoCo
 - `FileConfigDO` 已有按简单类名兼容老版本包路径的解析逻辑。
 - 如果修改类名或包名，应保留旧类型名兼容，或提供明确的存量 JSON 迁移。
 - 沿用已有数据库时，必须实际验证文件配置读取、上传和下载。
+- 全新初始化的 SQL 可以将示例 JSON 中的包名更新为 `cn.iocoder.pms`；已有库应编写增量迁移，不能只改 `init.sql`。
 
 ### 7.3 Quartz 中的类名和序列化数据
 
@@ -403,15 +465,21 @@ src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoCo
 cn.iocoder.yudao.framework.quartz.core.handler.JobHandlerInvoker
 ```
 
+新包名应为：
+
+```text
+cn.iocoder.pms.framework.quartz.core.handler.JobHandlerInvoker
+```
+
 同时 `JOB_DATA` 是二进制序列化内容。处理建议：
 
 - 不要直接替换十六进制 `JOB_DATA`。
 - 优先在迁移前暂停任务，迁移后重新创建或通过管理界面维护任务。
-- 沿用旧库时检查任务是否能正常加载和执行。
+- 对迁移到 `pms-pro` 的已有数据库，检查任务是否能正常加载和执行；表名及 `QRTZ_*` 结构保持不变。
 
 ### 7.4 品牌、演示数据和外部链接
 
-旧品牌或旧域名主要分布在：
+面向用户的旧品牌主要分布在：
 
 - `system_tenant`：租户名称、网站
 - `system_dept`：根部门“芋道源码”
@@ -425,11 +493,13 @@ cn.iocoder.yudao.framework.quartz.core.handler.JobHandlerInvoker
 - `bpm_process_definition_info`：流程图标中的 `test.yudao.iocoder.cn` 等 URL
 - 其他示例头像、图片和文档链接
 
+产品展示名称可以统一改为 `项目管理平台`。但旧域名、邮箱、头像和回调地址不能机械替换成不存在的新地址，应换成实际的新地址或删除无效演示数据。
+
 全新部署时，可以在初始化 SQL 中清理这些演示数据；已有数据库应编写增量 `UPDATE` 或数据迁移脚本，**不要重新执行 `init.sql` 覆盖现有业务数据**。
 
-### 7.5 `yudao_demo*` 表不是统一业务表前缀
+### 7.5 所有表名保持不变，包括 `yudao_demo*`
 
-只有以下演示表使用 `yudao_` 前缀：
+以下演示表虽然使用 `yudao_` 前缀，本次也**不改名、不删除**：
 
 - `yudao_demo01_contact`
 - `yudao_demo02_category`
@@ -437,42 +507,50 @@ cn.iocoder.yudao.framework.quartz.core.handler.JobHandlerInvoker
 - `yudao_demo03_grade`
 - `yudao_demo03_student`
 
-核心表主要是 `system_*`、`infra_*`、`bpm_*`、`QRTZ_*`。**不需要因为项目改名而批量修改所有核心表名**。
+`system_*`、`infra_*`、`bpm_*`、`QRTZ_*` 以及其他所有表名同样保持不变。项目前缀 `yudao` → `pms` **不适用于数据库表名**，因此不存在 `yudao_demo*` → `pms_demo*` 的迁移。
 
-如果项目不需要代码生成示例，建议直接删除这些 demo 表及其示例代码；如果保留并改名，则必须同步实体 `@TableName`、Mapper、SQL、菜单和代码生成配置。当前主代码中未发现 `@TableName("yudao...")`，这些表演示代码可能已被裁剪，需结合实际功能确认。
+对应要求：
+
+- 不修改任何 `@TableName`，不重命名表对应的 DO 类。
+- 不修改字段、索引、约束、Quartz 表名或 Flowable 表名。
+- 不批量替换 SQL 语句中作为表名出现的 `yudao_`、`system_`、`infra_`、`bpm_` 等前缀。
+- 即使不需要代码生成示例，也不能在本次改名中自行删除 demo 表或示例代码；如后续确需清理，应作为独立需求确认。
+- 当前主代码中未发现 `@TableName("yudao...")`，这不改变“表名全部不变”的约束；如存在其他模块或后续合并代码，也按同一规则执行。
 
 ## 8. 建议修改：启动横幅、Docker、HTTP 测试和 BPMN
 
 ### 8.1 启动横幅
 
-文件：
+当前文件：
 
 `yudao-framework/yudao-spring-boot-starter-web/src/main/resources/banner.txt`
 
 需要修改：
 
-- 第 1 行：“芋道源码”和 `www.iocoder.cn`
-- 第 2 行：`${yudao.info.version}`，若配置前缀变化需同步
-- 第 5—17 行：旧 ASCII 图案，可替换为新项目横幅
+- “芋道源码”和 `www.iocoder.cn`：替换为 `项目管理平台` 和实际的新项目地址；没有新地址时删除 URL。
+- `${yudao.info.version}` 改为 `${pms.info.version}`。
+- 旧 ASCII 图案可替换为新项目横幅，不影响运行。
 
 ### 8.2 Docker
 
-文件：`yudao-server/Dockerfile`
+当前文件：`yudao-server/Dockerfile`\
+目标文件：`pms-server/Dockerfile`
 
-- 第 6—7 行：`/yudao-server` 工作目录
-- 第 9 行：`COPY ./target/yudao-server.jar app.jar`，必须与新的 `finalName` 一致
-- 第 20 行端口如不变则无需修改
+- `/yudao-server` 工作目录可改为 `/pms-server`。
+- `COPY ./target/yudao-server.jar app.jar` 必须改为 `COPY ./target/pms-server.jar app.jar`，与新的 `finalName` 一致。
+- 端口如不变则无需修改。
+- 如果修改工作目录，还要同步检查启动脚本、挂载路径和部署文档。
 
 ### 8.3 `.http` 测试文件
 
-- `yudao-module-infra/src/main/java/cn/iocoder/yudao/module/infra/controller/admin/file/FileConfigController.http`
-  - `ruoyi-vue-pro` 桶名
-  - `http://test.yudao.iocoder.cn` 域名
-- `yudao-module-system/src/main/java/cn/iocoder/yudao/module/system/controller/admin/tenant/TenantController.http`
-  - “芋道源码”“芋道”
-  - `https://www.iocoder.cn`
+- 当前 `yudao-module-infra/src/main/java/cn/iocoder/yudao/module/infra/controller/admin/file/FileConfigController.http`
+  - `ruoyi-vue-pro` 桶名按实际测试桶修改。
+  - `http://test.yudao.iocoder.cn` 域名按实际测试环境修改。
+- 当前 `yudao-module-system/src/main/java/cn/iocoder/yudao/module/system/controller/admin/tenant/TenantController.http`
+  - “芋道源码”“芋道”等示例名称可改为 `项目管理平台`。
+  - `https://www.iocoder.cn` 按实际新地址修改或删除。
 
-其余 `.http` 文件可通过全局搜索 `yudao|ruoyi|iocoder|芋道` 复查。
+其余 `.http` 文件可通过全局搜索 `yudao|ruoyi|iocoder|芋道` 复查。测试数据的修改应与接口断言和实际环境保持一致。
 
 ### 8.4 BPMN 测试资源
 
@@ -486,19 +564,19 @@ cn.iocoder.yudao.framework.quartz.core.handler.JobHandlerInvoker
 http://www.yudao.iocoder.cn/bpm
 ```
 
-这些主要是测试命名空间，通常不影响运行；做品牌清理时可统一替换，也可保留以减少无意义差异。
+这些主要是测试命名空间，通常不影响运行。若做品牌清理，应替换为新的明确命名空间，而不是简单拼成仍含旧域名的 `http://www.pms.iocoder.cn/bpm`；也可以为减少无意义差异而保留，并确认不会影响测试断言。
 
 ## 9. 建议修改：产品文案、文档和示例值
 
-以下内容通常不影响编译运行，可按需要处理：
+以下内容通常不影响编译运行，可按需要处理。
 
 ### 9.1 默认 Controller 提示
 
-文件：
+当前文件：
 
 `yudao-server/src/main/java/cn/iocoder/yudao/server/controller/DefaultController.java`
 
-第 24—120 行的“模块已禁用”提示包含：
+“模块已禁用”提示包含：
 
 - `yudao-module-bpm`
 - `yudao-module-pay`
@@ -506,7 +584,7 @@ http://www.yudao.iocoder.cn/bpm
 - `yudao-module-pms`
 - 其他未引入模块名和 `doc.iocoder.cn` 链接
 
-如模块前缀已修改，这些提示也应同步；否则可能误导开发者。
+其中当前实际模块名应同步为 `pms-module-bpm` 等；未引入的外部或未来模块是否改名，应按其真实 artifactId 处理，不能仅因前缀替换而填写不存在的模块。原项目文档链接可保留为技术参考，或替换为当前项目文档地址。
 
 ### 9.2 Java 示例字符串
 
@@ -521,7 +599,7 @@ http://www.yudao.iocoder.cn/bpm
 - OAuth 测试参数中的 `tenant=yudao`
 - 表单测试数据中的 `{'yudao': 'yuanma'}`
 
-其中部分只是测试夹具或示例值，不应机械替换，应根据断言和测试语义逐项修改。
+这些字符串中，产品标识或项目示例值可按语义改为 `pms`；测试 SQL 异常信息里的数据库限定名 `ruoyi-vue-pro.xxx` 应随测试库改为 `pms-pro.xxx`。S3 桶名、路径、协议字段、租户编码和其他测试夹具不应机械替换，应根据实际环境、断言和测试语义逐项修改。
 
 ### 9.3 作者注释和历史链接
 
@@ -529,7 +607,7 @@ http://www.yudao.iocoder.cn/bpm
 - 少量文件包含 `@author ruoyi`。
 - 多个注释保留原项目 Issue、PR、Gitee、GitHub 链接。
 
-建议保留有技术溯源价值的原始链接；作者信息可追加修改者，不建议为了品牌清理而破坏历史出处。
+建议保留原始作者和技术溯源信息；如需记录当前项目修改者，可追加 `@author` 或修改记录。不要为了品牌清理批量删除来源，也不要把“若依”在框架来源说明中的所有出现都替换成 `项目管理平台`。
 
 ### 9.4 README
 
@@ -537,17 +615,24 @@ http://www.yudao.iocoder.cn/bpm
 
 约 80 处旧名称或链接，主要包括：
 
-- 第 4 行：原仓库 License 徽章
-- 第 18—22 行：演示地址和文档
-- 第 28—34 行：版本、仓库和迁移文档
-- 第 38—40 行：“芋道”及作者说明
-- 第 80—101 行：架构图、相关项目和前端仓库
-- 第 107 行：许可证说明
-- 第 127、133 行：架构图和 RuoYi-Vue 来源说明
-- 第 381—401 行：模块名称表
-- 第 410 行以后：第三方组件文档中的旧站链接
+- 原仓库 License 徽章
+- 演示地址和文档
+- 版本、仓库和迁移文档
+- “芋道”及作者说明
+- 架构图、相关项目和前端仓库
+- 许可证说明
+- RuoYi-Vue 来源说明
+- 模块名称表
+- 第三方组件文档中的旧站链接
 
 建议直接重写为当前项目的介绍、环境要求、启动方式、模块说明和仓库地址，而不是逐条替换原项目宣传内容。
+
+名称使用规则：
+
+- 作为当前项目名、本地目录名、仓库名或文档项目标识的 `ruoyi-vue-pro`，改为 `project-management-service`。
+- 中文产品展示名使用 `项目管理平台`，不要把英文仓库名直接当作中文标题的机械替换值。
+- 指向 `YunaiV/ruoyi-vue-pro` 等上游仓库的徽章、来源链接和致谢可以保留；指向当前 fork 的克隆地址、徽章和仓库链接，应在远程仓库实际改名后改为 `LiDeqiang/project-management-service`（所有者或托管地址变化时以实际为准）。
+- `LICENSE` 中的原版权行不属于 README 项目名替换范围，必须按第 10 节保留。
 
 ### 9.5 `.gitignore`
 
@@ -557,7 +642,7 @@ http://www.yudao.iocoder.cn/bpm
 /yudao-ui-app/unpackage/
 ```
 
-只有后续加入对应 uni-app 前端时才需要同步修改；当前没有该目录，不影响后端运行。
+只有后续加入对应 uni-app 前端时才需要同步修改，例如改为 `/pms-ui-app/unpackage/`；当前没有该目录，不影响后端运行。
 
 ## 10. 许可证和版权
 
@@ -573,7 +658,7 @@ Copyright (c) 2021 ruoyi-vue-pro
 
 - 保留原作者版权声明和 MIT 许可文本；
 - 可以追加当前项目或公司的版权、修改说明；
-- **不要直接把原 Copyright 替换成新项目名后删除原声明**；
+- **不要直接把原 Copyright 替换成 `pms-pro`、`project-management-service` 或 `项目管理平台` 后删除原声明**；
 - README 中“不用保留 Copyright”等说法不能替代对实际许可证的合规判断，建议以 `LICENSE` 原文及相关法律意见为准。
 
 ## 11. 无需手工修改或应重新生成的内容
@@ -584,16 +669,23 @@ Copyright (c) 2021 ruoyi-vue-pro
 | 各模块 `.flattened-pom.xml` | flatten-maven-plugin 生成，且已被 `.gitignore` 忽略，不手工维护 |
 | `.idea/**` | 本地 IDE 配置；重新导入 Maven 项目，必要时删除并重建运行配置 |
 | `.context/index.md` | 之前生成的项目结构分析，含大量旧路径；可重新生成或删除，不影响程序 |
-| 本地仓库目录 `D:\workspace\ruoyi-vue-pro` | 关闭 IDE 和相关进程后，在文件系统中重命名 |
-| GitHub/Gitee 仓库名 | 在代码托管平台修改，并同步本地 `origin` 远程 URL |
+| 本地仓库目录 `D:\workspace\ruoyi-vue-pro` | 目标为 `D:\workspace\project-management-service`。原地修改时，关闭 IDE 和相关进程后重命名；若使用 `ProjectReactor` 直接生成到该目标目录，则无需再次重命名 |
+| GitHub/Gitee 仓库名 | 目标仓库名为 `project-management-service`。由仓库所有者在代码托管平台完成改名，再同步本地 `origin`；数据库名 `pms-pro` 不用于远程仓库 |
 
-当前 `origin` 指向用户自己的 GitHub  fork：
+当前 `origin` 指向用户自己的 GitHub fork：
 
 ```text
 https://github.com/LiDeqiang/ruoyi-vue-pro.git
 ```
 
-是否修改远程仓库名和地址由仓库所有者决定，不属于源码批量替换范围。
+远程仓库改名为 `project-management-service` 属于仓库所有者在托管平台上的操作，不能通过源码批量替换完成。远程实际改名后，再执行：
+
+```bash
+git remote set-url origin https://github.com/LiDeqiang/project-management-service.git
+git remote -v
+```
+
+如果实际所有者或托管平台不是上述地址，应使用真实的新 URL。**远程尚未改名前，不要仅因本地目录已重命名就修改 `origin`。** 本地目录改名也不会改变 Git 提交历史、分支或远程配置。
 
 ## 12. 项目自带改名工具及局限
 
@@ -609,27 +701,35 @@ https://github.com/LiDeqiang/ruoyi-vue-pro.git
 - 第 144—148 行：替换 groupId、包名、artifact、类名前缀和标题
 - 第 237—243 行：迁移包目录和文件名
 
+如果使用该工具生成新项目，应保留第 37—40 行的旧值作为匹配基准，只修改“需要手动修改”的新值配置：
+
+```java
+String groupIdNew = "cn.iocoder.boot"; // groupId 保持不变
+String artifactIdNew = "pms";
+String packageNameNew = "cn.iocoder.pms";
+String titleNew = "项目管理平台";
+String projectBaseDirNew = "D:\\workspace\\project-management-service"; // 目标目录必须尚不存在；数据库名仍为 pms-pro
+```
+
 该工具可复制出一个新项目并完成基础替换，但不能直接视为完整方案，原因包括：
 
-- 新值目前是示例：`cn.star.gg`、`star`、`cn.start.pp`、`土豆管理系统`。
-- 不会完整处理所有 `ruoyi`、数据库名和中文品牌文案。
+- 不会完整处理所有 `ruoyi`、数据库名和中文品牌变体；`pms-pro` 数据库名需要单独修改。
+- 第 146—147 行的 `yudao` / `Yudao` 是全文件文本替换，可能把 `init.sql` 中的 `yudao_demo*` 表名、其他数据库标识以及 DO 中若存在的 `@TableName("yudao...")` 一并改成 `pms`，**违反“所有表名和 DO 表映射不变”的要求**。使用前必须排除或保护这些内容，执行后还要逐项还原并核对。
+- 该工具还会改写 `rename.md` 中的旧名称映射，并可能改动 `LICENSE` 或上游链接中的品牌文本。应将 `rename.md`、`LICENSE` 加入排除/保护范围，或在生成后恢复；需要保留的作者注释和历史链接也要按第 9.3、10 节复查。
 - 不会自动完成 SQL 存量 JSON、Quartz 数据和数据库迁移。
-- 许可证版权需要单独处理。
-- 外部 `cn.iocoder.*` 依赖仍需逐个确认，不能全部替换。
+- 许可证版权和原作者信息需要单独处理。
+- 外部 `cn.iocoder.*` 依赖及 `yudao-milo-*` 仍需逐个确认，不能全部替换。
 - 不处理前端、IDE 运行配置、远程仓库和本地目录名。
 - 它生成的是旁边的新目录，不是原地修改；使用前应先提交或备份当前工作区。
-
-可以将其作为自动化实施的起点，但执行后仍需按本文清单逐项复查。
+- 自动替换后仍需完成第 5、6、7、14 节的专项复查和验证。
 
 ## 13. 推荐实施顺序
 
-1. **确定名称与范围**
-   - 中文产品名
-   - Maven groupId
-   - Java 包名
-   - artifact/模块前缀
-   - 是否修改配置前缀
-   - 是否修改数据库名、演示表和作者注释
+1. **核对最终名称与范围**
+   - 已确认 artifact/模块前缀使用 `pms`、类名前缀使用 `Pms`；表对应 DO 按例外规则保留类名。
+   - 已确认数据库名改为 `pms-pro`，所有表名及对应 DO 的类名、`@TableName`、字段映射保持不变。
+   - 已确认仓库、本地目录和文档项目名使用 `project-management-service`，与数据库名分开处理。
+   - 已确认 `cn.iocoder.boot` 保持不变，以及许可证、原作者和上游链接的保留范围。
 
 2. **备份并建立独立分支**
    - 确认当前未提交内容已提交或备份。
@@ -637,13 +737,14 @@ https://github.com/LiDeqiang/ruoyi-vue-pro.git
 
 3. **先处理 Maven 和目录**
    - 修改根 POM、依赖管理、各模块 POM。
-   - 重命名模块目录。
-   - 暂时不要清理外部 `cn.iocoder.*` 依赖。
+   - 将 `yudao-*` 模块目录重命名为 `pms-*`。
+   - `groupId` 保持 `cn.iocoder.boot`。
+   - 暂时不要清理外部 `cn.iocoder.*` 或 `yudao-milo-*` 坐标。
 
 4. **迁移 Java 包和类名**
-   - 移动包目录。
+   - 将包目录迁移到 `cn/iocoder/pms`。
    - 修改 package、import、全限定名字符串。
-   - 按需重命名 `Yudao*` 类和文件。
+   - 将非 DO 的 `Yudao*` 类和文件重命名为 `Pms*`；表对应 DO 的类名、`@TableName` 和字段映射保持不变。
 
 5. **同步所有资源注册**
    - `AutoConfiguration.imports`
@@ -653,55 +754,65 @@ https://github.com/LiDeqiang/ruoyi-vue-pro.git
    - BPMN、HTTP 文件按需处理
 
 6. **修改 YAML 和配置键**
-   - 先同步 `base-package`、应用名、数据库连接。
-   - 若修改 `yudao` 配置前缀，全局同步 Java 与测试中的配置键。
+   - 同步 `pms.info.base-package`、`pms.info.version`、应用名和数据库连接。
+   - 将所有 `yudao` 配置前缀及测试字符串改为 `pms`。
+   - 检查多文档 YAML 中的两处配置段。
 
 7. **处理数据库**
-   - 全新库：修改初始化 SQL 后导入。
-   - 已有库：备份并编写增量迁移，重点处理文件配置、Quartz、租户和菜单数据。
-   - 不盲目重命名 `system_*`、`infra_*`、`bpm_*` 核心表。
+   - 全新库：创建 `pms-pro`，同步初始化 SQL 中的 Schema 说明和连接信息后导入。
+   - 已有库：先备份，再通过导出导入等受支持方式迁移到 `pms-pro`；重点验证文件配置、Quartz、租户和菜单数据。
+   - 只改数据库名，**不重命名、不删除任何表**，包括 `yudao_demo*`、`system_*`、`infra_*`、`bpm_*` 和 `QRTZ_*`。
+   - 不修改 DO 类名、`@TableName`、字段和字段映射；不要编写表名迁移脚本。
 
 8. **修改品牌文案和部署文件**
    - Swagger、横幅、验证码水印、README、Docker、默认提示等。
+   - 替换示例域名、邮箱和桶名前确认实际值，不保留无效的新地址。
 
 9. **清理生成物并重新导入 IDE**
    - 执行 Maven clean。
    - 删除旧 `target` 和 `.flattened-pom.xml` 生成物。
    - 重新导入 Maven 项目，检查启动类和运行配置。
 
+10. **处理本地目录、README 和远程仓库**
+    - 将 README 中当前项目的名称、克隆地址和模块说明更新为 `project-management-service` / 实际新仓库地址。
+    - 原地实施时，在关闭 IDE 和相关进程后，将本地根目录重命名为 `project-management-service`；使用 `ProjectReactor` 生成到该目录时跳过此步。
+    - 远程平台实际改名后更新 `origin` 并执行 `git remote -v` 核对；不要修改 `LICENSE` 中的原版权行。
+
 ## 14. 实施后的验证清单
 
 - [ ] 全局搜索 `cn.iocoder.yudao`，确认只剩有意保留的兼容逻辑或历史文档。
-- [ ] 全局搜索 `cn.iocoder.boot`，确认没有误改外部依赖。
-- [ ] 全局搜索 `yudao`、`Yudao`、`ruoyi`、`若依`、`芋道`、`iocoder.cn`，逐项确认保留或修改。
+- [ ] 全局搜索 `cn.iocoder.pms`，确认包目录、package、import 和配置中的全限定类名一致。
+- [ ] 确认所有内部 Maven 坐标的 `groupId` 仍为 `cn.iocoder.boot`，没有误改外部依赖。
+- [ ] 全局搜索 `yudao`、`Yudao`、`ruoyi`、`若依`、`芋道`、`iocoder.cn`，逐项确认属于已修改范围、外部依赖、测试夹具、保留表名、迁移工具旧常量、迁移文档或许可证/历史溯源保留项。`rename.md` 若继续保留，其中的旧名称是有意保留的映射说明，不应作为漏改处理。
 - [ ] 检查所有 `AutoConfiguration.imports`、`spring.factories` 和验证码 SPI 指向的新类存在。
+- [ ] 搜索旧配置键 `yudao.` 和 `${yudao.`，确认应迁移的位置均已改为 `pms.`。
 - [ ] 执行 Maven 编译和测试，至少覆盖 system、infra、bpm、server 及 framework starter。
-- [ ] 启动 `yudao-server`，确认组件扫描、Mapper 扫描、自动配置和定时任务正常。
+- [ ] 启动 `pms-server`，确认组件扫描、Mapper 扫描、自动配置和定时任务正常。
 - [ ] 验证登录、验证码、租户、权限、Swagger、文件配置、WebSocket、BPM 等实际使用的功能。
-- [ ] 若沿用旧数据库，验证文件配置反序列化、文件上传下载和 Quartz 任务加载。
-- [ ] 若修改应用名，检查日志文件、MQ 消费者组、Topic/Exchange 等是否符合部署预期。
-- [ ] 若修改数据库名，确认所有 profile、从库、测试环境和部署环境连接信息一致。
-- [ ] 检查 Docker 构建产物名称、工作目录和启动命令。
+- [ ] 对迁移到 `pms-pro` 的已有数据库，验证文件配置反序列化、文件上传下载和 Quartz 任务加载。
+- [ ] 若修改应用名为 `pms-server`，检查日志文件、MQ 消费者组、Topic/Exchange 等是否符合部署预期。
+- [ ] 确认所有 profile、从库、测试环境和部署环境的数据库连接均指向 `pms-pro` 或经确认的对应从库名称，没有残留旧主库名 `ruoyi-vue-pro`。
+- [ ] 对比迁移前后的表清单，确认所有表名完全一致；检查改名差异中没有因批量替换产生的 `RENAME TABLE`、`DROP TABLE` 或表名变化。
+- [ ] 检查 DO 差异，确认除包名、import 和必要的类型引用外，没有 DO 类名、`@TableName`、字段或字段映射变化。
+- [ ] 检查 Docker 构建产物 `pms-server.jar`、工作目录和启动命令。
+- [ ] 检查 README：当前项目名和自有仓库链接使用 `project-management-service`，中文标题使用 `项目管理平台`，上游来源与原版权声明仍保留。
+- [ ] 本地目录已按实际实施方式命名为 `project-management-service`；远程仓库改名后，`git remote -v` 与真实新地址一致。
 - [ ] 检查前端项目中的 API 地址、租户名、系统标题、Logo、存储 key 和路由标题（如后续接入前端）。
 
-## 15. 最小改动方案（仅换产品显示名称）
+## 15. 本次明确保留的旧标识与兼容项
 
-如果暂时不追求技术标识全部改名，可以只处理：
+完整执行 `yudao` → `pms`、`Yudao` → `Pms` 和包名迁移后，以下旧标识仍可能存在，不应为了“搜索结果为零”而全部清除：
 
-1. `spring.application.name`
-2. Swagger 标题、描述、联系方式和许可证地址
-3. `banner.txt`
-4. 验证码水印
-5. `README.md`
-6. `init.sql` 或现有数据库中的租户、部门、用户昵称、菜单外链等展示数据
-7. 后续前端工程的系统名称、Logo、页脚、浏览器标题
+- Maven `groupId`：`cn.iocoder.boot`。
+- 外部依赖：`cn.iocoder.spring-ai`、`cn.iocoder.spring-ai-alibaba`、`cn.iocoder.ureport2`，以及后续可能引入的 `yudao-milo-*`。
+- `LICENSE` 中的原版权声明和 MIT 许可文本。
+- 原作者注释、RuoYi-Vue 来源说明、上游 Issue/PR 链接。
+- 已有数据库中的历史数据、Quartz 二进制内容和文件配置旧类型名，除非已完成经过验证的数据迁移。
+- **全部数据库表名**，包括 `system_*`、`infra_*`、`bpm_*`、`QRTZ_*` 和 `yudao_demo*`。
+- **表对应 DO 的类名、`@TableName`、字段及字段映射**；仅包名和 import 随全局迁移变化。
+- `LICENSE` 原版权行中的 `ruoyi-vue-pro`，以及上游仓库 URL、架构图片文件名等历史溯源标识；当前项目自己的 README 名称和链接应使用 `project-management-service`。
+- 如果保留 `ProjectReactor`，其作为替换基准的旧 `GROUP_ID`、`ARTIFACT_ID`、`PACKAGE_NAME`、`TITLE` 常量仍需保留；旧值只用于识别迁移前内容。
+- 如果保留 `rename.md`，其中用于说明映射关系的旧名称也会继续存在；迁移完成后可将其归档或删除，但不应据此误判源码仍未改名。
+- 经确认无需调整的测试命名空间、协议字段和第三方测试夹具。
 
-同时明确保留：
-
-- `cn.iocoder.yudao` Java 包名
-- `cn.iocoder.boot` Maven groupId
-- `yudao-*` Maven 模块名和目录名
-- `yudao:` 配置前缀
-- 原数据库名和核心表名
-
-该方案不能消除源码中的旧技术标识，但启动、编译和数据兼容风险最低。
+这些保留项应在全局搜索结果中逐项说明原因，而不是简单判定为改名遗漏。
