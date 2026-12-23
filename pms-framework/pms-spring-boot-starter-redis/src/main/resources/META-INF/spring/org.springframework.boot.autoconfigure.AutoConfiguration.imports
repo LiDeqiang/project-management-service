@@ -1,0 +1,2 @@
+cn.iocoder.pms.framework.redis.config.PmsRedisAutoConfiguration
+cn.iocoder.pms.framework.redis.config.PmsCacheAutoConfiguration

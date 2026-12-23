@@ -1,0 +1,3 @@
+cn.iocoder.pms.framework.security.config.PmsSecurityAutoConfiguration
+cn.iocoder.pms.framework.security.config.PmsWebSecurityConfigurerAdapter
+cn.iocoder.pms.framework.operatelog.config.PmsOperateLogConfiguration

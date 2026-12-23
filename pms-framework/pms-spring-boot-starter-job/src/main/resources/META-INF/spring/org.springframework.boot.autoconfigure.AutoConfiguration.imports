@@ -1,0 +1,2 @@
+cn.iocoder.pms.framework.quartz.config.PmsQuartzAutoConfiguration
+cn.iocoder.pms.framework.quartz.config.PmsAsyncAutoConfiguration

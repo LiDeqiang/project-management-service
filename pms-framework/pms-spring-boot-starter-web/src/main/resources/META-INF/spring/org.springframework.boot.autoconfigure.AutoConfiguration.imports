@@ -1,0 +1,6 @@
+cn.iocoder.pms.framework.apilog.config.PmsApiLogAutoConfiguration
+cn.iocoder.pms.framework.jackson.config.PmsJacksonAutoConfiguration
+cn.iocoder.pms.framework.swagger.config.PmsSwaggerAutoConfiguration
+cn.iocoder.pms.framework.web.config.PmsWebAutoConfiguration
+cn.iocoder.pms.framework.xss.config.PmsXssAutoConfiguration
+cn.iocoder.pms.framework.encrypt.config.PmsApiEncryptAutoConfiguration

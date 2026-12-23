@@ -1,0 +1,3 @@
+cn.iocoder.pms.framework.mq.redis.config.PmsRedisMQProducerAutoConfiguration
+cn.iocoder.pms.framework.mq.redis.config.PmsRedisMQConsumerAutoConfiguration
+cn.iocoder.pms.framework.mq.rabbitmq.config.PmsRabbitMQAutoConfiguration

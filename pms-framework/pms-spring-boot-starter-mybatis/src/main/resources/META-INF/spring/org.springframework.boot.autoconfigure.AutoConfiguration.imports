@@ -1,0 +1,3 @@
+cn.iocoder.pms.framework.datasource.config.PmsDataSourceAutoConfiguration
+cn.iocoder.pms.framework.mybatis.config.PmsMybatisAutoConfiguration
+cn.iocoder.pms.framework.translate.config.PmsTranslateAutoConfiguration

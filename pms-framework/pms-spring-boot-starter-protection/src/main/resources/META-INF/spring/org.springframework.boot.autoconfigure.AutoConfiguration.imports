@@ -1,0 +1,4 @@
+cn.iocoder.pms.framework.idempotent.config.PmsIdempotentConfiguration
+cn.iocoder.pms.framework.lock4j.config.PmsLock4jConfiguration
+cn.iocoder.pms.framework.ratelimiter.config.PmsRateLimiterConfiguration
+cn.iocoder.pms.framework.signature.config.PmsApiSignatureAutoConfiguration

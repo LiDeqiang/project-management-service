@@ -2,7 +2,7 @@
 
 > 扫描日期：2026-12-23\
 > 最近调整：已确定全部核心新名称，并完成名称冲突、DO/表映射及保留项复核。\
-> 当前阶段：仅分析并整理修改范围，**尚未修改任何源码、POM、配置或 SQL**。\
+> 实施状态：**已按本清单完成源码、POM、配置、SQL 改名及本地仓库目录迁移**；编译与全量测试已执行，结果见第 16 节。真实数据库迁移、应用启动及远程仓库改名尚未验证或执行。\
 > 扫描范围：排除 `.git`、`target`、`.idea`、`.context`、`.claude` 等生成或本地目录。\
 > 行号均为扫描时的近似值，实施时应以内容搜索结果为准。
 
@@ -669,7 +669,7 @@ Copyright (c) 2021 ruoyi-vue-pro
 | 各模块 `.flattened-pom.xml` | flatten-maven-plugin 生成，且已被 `.gitignore` 忽略，不手工维护 |
 | `.idea/**` | 本地 IDE 配置；重新导入 Maven 项目，必要时删除并重建运行配置 |
 | `.context/index.md` | 之前生成的项目结构分析，含大量旧路径；可重新生成或删除，不影响程序 |
-| 本地仓库目录 `D:\workspace\ruoyi-vue-pro` | 目标为 `D:\workspace\project-management-service`。原地修改时，关闭 IDE 和相关进程后重命名；若使用 `ProjectReactor` 直接生成到该目标目录，则无需再次重命名 |
+| 本地仓库目录 `D:\workspace\ruoyi-vue-pro` | **已完成（2026-12-23）**：已重命名为 `D:\workspace\project-management-service`，原目录已不存在，Git 仓库和当前分支可正常识别，未提交改动仍在。其他环境若需原地迁移，仍应关闭 IDE 和相关进程后操作；若使用 `ProjectReactor` 直接生成到目标目录，则无需再次重命名 |
 | GitHub/Gitee 仓库名 | 目标仓库名为 `project-management-service`。由仓库所有者在代码托管平台完成改名，再同步本地 `origin`；数据库名 `pms-pro` 不用于远程仓库 |
 
 当前 `origin` 指向用户自己的 GitHub fork：
@@ -775,7 +775,7 @@ String projectBaseDirNew = "D:\\workspace\\project-management-service"; // 目�
 
 10. **处理本地目录、README 和远程仓库**
     - 将 README 中当前项目的名称、克隆地址和模块说明更新为 `project-management-service` / 实际新仓库地址。
-    - 原地实施时，在关闭 IDE 和相关进程后，将本地根目录重命名为 `project-management-service`；使用 `ProjectReactor` 生成到该目录时跳过此步。
+    - 本地根目录已于 2026-12-23 重命名为 `project-management-service`，本次无需再次操作。其他环境原地实施时，应在关闭 IDE 和相关进程后重命名；使用 `ProjectReactor` 生成到该目录时跳过此步。
     - 远程平台实际改名后更新 `origin` 并执行 `git remote -v` 核对；不要修改 `LICENSE` 中的原版权行。
 
 ## 14. 实施后的验证清单
@@ -796,7 +796,8 @@ String projectBaseDirNew = "D:\\workspace\\project-management-service"; // 目�
 - [ ] 检查 DO 差异，确认除包名、import 和必要的类型引用外，没有 DO 类名、`@TableName`、字段或字段映射变化。
 - [ ] 检查 Docker 构建产物 `pms-server.jar`、工作目录和启动命令。
 - [ ] 检查 README：当前项目名和自有仓库链接使用 `project-management-service`，中文标题使用 `项目管理平台`，上游来源与原版权声明仍保留。
-- [ ] 本地目录已按实际实施方式命名为 `project-management-service`；远程仓库改名后，`git remote -v` 与真实新地址一致。
+- [x] 本地目录已于 2026-12-23 命名为 `project-management-service`，原目录不存在；已确认 Git 仓库根目录、`refactor/project-rename` 分支和未提交改动保持正常。
+- [ ] 远程仓库改名后，`git remote -v` 与真实新地址一致；当前 `origin` 仍为 `https://github.com/LiDeqiang/ruoyi-vue-pro.git`。
 - [ ] 检查前端项目中的 API 地址、租户名、系统标题、Logo、存储 key 和路由标题（如后续接入前端）。
 
 ## 15. 本次明确保留的旧标识与兼容项
@@ -816,3 +817,69 @@ String projectBaseDirNew = "D:\\workspace\\project-management-service"; // 目�
 - 经确认无需调整的测试命名空间、协议字段和第三方测试夹具。
 
 这些保留项应在全局搜索结果中逐项说明原因，而不是简单判定为改名遗漏。
+
+## 16. 实施与验证记录（2026-12-23）
+
+实施分支：`refactor/project-rename`。当前改动尚未提交。
+
+### 16.1 已完成
+
+- 内部 Maven 模块和目录由 `yudao-*` 改为 `pms-*`，`groupId` 保持 `cn.iocoder.boot`。
+- 974 个 Java 文件的包声明与目录一致，包名迁移至 `cn.iocoder.pms`；32 个主代码 `Yudao*` 文件及 1 个测试文件已重命名为 `Pms*`。
+- 自动配置导入、`spring.factories`、验证码 SPI、YAML 配置键、横幅、Docker、README 和数据库连接已同步。
+- `sql/mysql/init.sql` 的 Schema 名改为 `pms-pro`，文件配置和 Quartz 中的类名同步为新包名。
+- 68 个 SQL `CREATE TABLE` 名称及顺序与修改前完全一致；34 个 `@TableName` 值完全一致；31 个 DO 文件 basename 集合不变。
+- `LICENSE`、原作者注释、上游 URL 和 `ProjectReactor` 的旧匹配常量按保留规则处理。
+- 本地目录已于 2026-12-23 由 `D:\workspace\ruoyi-vue-pro` 重命名为 `D:\workspace\project-management-service`；`origin` 仍为 `https://github.com/LiDeqiang/ruoyi-vue-pro.git`，待远程平台实际改名后更新。
+
+### 16.2 编译结果
+
+- `mvn clean compile -DskipTests`：**通过**，20 个 reactor 模块全部 SUCCESS。
+- `mvn test-compile -DskipTests`：**通过**，包括 `pms-server` 的测试源码；撤回无关测试修改后再次执行仍为 BUILD SUCCESS。
+- `mvn package -DskipTests`：**通过**，Spring Boot repackage 成功，生成 `pms-server/target/pms-server.jar`。
+
+### 16.3 测试结果
+
+- 各 framework starter：在执行到的 reactor 中通过。
+- `pms-module-infra`：首轮共运行 146 个测试，出现 2 个失败、1 个错误、13 个跳过；排除两个问题测试类后，其余 125 个测试全部通过，13 个跳过。
+- `pms-module-system`：**268 个测试全部通过**。
+- `pms-module-bpm`：422 个测试中 4 个失败、3 个错误，其余通过；独立运行 4 个问题测试类时，同样的 7 个问题可复现。
+- `pms-server`：测试源码编译通过；该模块没有以 `*Test` 命名的测试类。
+
+未通过的测试如下：
+
+| 模块 / 测试类 | 问题 |
+|---|---|
+| `FileTypeUtilsTest` | 2 个断言期望 `IOException`，实际为 Hutool `IORuntimeException` |
+| `SftpFileClientStreamTest` | Mockito 无法 mock `ChannelSftp`，含 `MalformedParametersException` |
+| `BpmTaskSignFlowableTest` | 2 个评论数量断言 `expected: <1> but was: <0>` |
+| `BpmFormServiceTest` | 2 个重复字段校验未按预期抛出 `ServiceException` |
+| `BpmProcessInstanceUpdateServiceImplTest` | 1 个 Flowable 查询 mock 发生 `ClassCastException` |
+| `BpmTaskUpdateServiceImplTest` | 2 个 Flowable 查询 mock 发生 `ClassCastException` |
+
+上述测试及 BPM 被测 `BpmFormServiceImpl` 经对比仅包含预期的包名/类名迁移，没有业务逻辑改动。
+
+**基线复核结论：**已在改名前的 `HEAD`（`0b10766`）独立副本上运行相同测试。infra 的 2 个 `FileTypeUtilsTest` 断言失败和 1 个 `SftpFileClientStreamTest` Mockito 错误原样存在；BPM 的 4 个断言失败和 3 个 `ClassCastException` 也原样存在。因此这 10 个失败均为改名前已有问题，**没有发现由本次改名导致的测试失败**。按当前范围要求，不再修改这些无关的业务逻辑或测试；临时尝试的异常处理、mock 修复和 `@Disabled` 已全部撤回，相关文件恢复为仅含预期改名差异。
+
+### 16.4 数据库只读核对
+
+使用本机 MySQL 连接进行了只读查询，未执行建库、迁移、更新或删除：
+
+- `pms-pro` 与 `ruoyi-vue-pro` 均存在，各有 89 张基础表，表名及顺序完全一致。
+- `pms-pro.infra_file_config` 的 12 条记录均使用 `cn.iocoder.pms` 包名；旧库对应 12 条仍为 `cn.iocoder.yudao`。
+- `pms-pro.QRTZ_JOB_DETAILS` 的 11 条任务均使用 `cn.iocoder.pms.framework.quartz.core.handler.JobHandlerInvoker`。
+
+这证明目标库的表结构清单和已持久化类名与改名范围一致，但不等同于完成文件上传下载、Quartz 执行或业务流程的运行时验证。
+
+### 16.5 尚未进行的运行验证及远程操作
+
+本次未执行数据库迁移，也未重启或操作正在运行的 `pms-server`。登录、验证码、文件上传下载、Quartz 和 BPM 的实际运行行为仍需在独立测试环境验证；SQL 和数据库只读核对不能替代这些运行时测试。
+
+本地目录改名已完成。2026-12-23 首次执行 `mv /d/workspace/ruoyi-vue-pro /d/workspace/project-management-service` 时曾因进程占用返回 `Device or resource busy`，随后已完成目录迁移并从新路径恢复当前会话。改名后核对结果：
+
+- `git rev-parse --show-toplevel` 输出 `D:/workspace/project-management-service`。
+- 原目录 `D:\workspace\ruoyi-vue-pro` 已不存在。
+- 当前分支仍为 `refactor/project-rename`，未提交改动仍在。
+- `origin` 仍指向 `https://github.com/LiDeqiang/ruoyi-vue-pro.git`，本次未修改远程配置。
+
+远程仓库需由仓库所有者在平台改名为 `project-management-service` 后，再按第 11 节更新 `origin`；远程改名与本地目录改名互不影响。
