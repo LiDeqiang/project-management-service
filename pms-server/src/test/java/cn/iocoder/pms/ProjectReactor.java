@@ -70,7 +70,7 @@ public class ProjectReactor {
         String artifactIdNew = "pms";
         String packageNameNew = "cn.iocoder.pms";
         String titleNew = "项目管理平台";
-        String projectBaseDirNew = "D:\\workspace\\project-management-service"; // 目标目录必须尚不存在 // 一键改名后，“新”项目所在的目录
+        String projectBaseDirNew = "D:\\workspace\\pms-service"; // 目标目录必须尚不存在 // 一键改名后，“新”项目所在的目录
         log.info("[main][检测新项目目录 ({})是否存在]", projectBaseDirNew);
         if (FileUtil.exist(projectBaseDirNew)) {
             log.error("[main][新项目目录检测 ({})已存在，请更改新的目录！程序退出]", projectBaseDirNew);
